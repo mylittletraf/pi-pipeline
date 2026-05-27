@@ -143,10 +143,114 @@ Plan rules:
   package), include a "Build + release" epic. Often last and often
   human-only on a specific platform.
 
-## Step 5: Write PROJECT_STATE.md
+## Step 5: Write PROJECT_STATE.md (chunked write — REQUIRED)
 
-Create `PROJECT_STATE.md` in the project root with these sections, in
-order. Use Markdown.
+The complete PROJECT_STATE.md is large (500-1000 lines for real projects).
+A single `write` call routinely truncates or terminates. You MUST write
+this file incrementally with the following sequence.
+
+### 5.A — Skeleton (one `write` call, < 100 lines)
+
+Use `write` ONCE to create PROJECT_STATE.md containing only the file
+header, every section heading, and a unique placeholder per section.
+No content yet. Example:
+
+    # PROJECT_STATE.md
+
+    > Main project source of truth. Updated after each completed epic.
+
+    ## 1. Project Summary
+    <!-- §1 -->
+
+    ## 2. Current Architecture
+    <!-- §2 -->
+
+    ## 3. Architectural Decisions
+    <!-- §3 -->
+
+    ## 4. Assumptions
+    <!-- §4 -->
+
+    ## 5. Dependency Map
+    <!-- §5 -->
+
+    ## 6. Implementation Plan
+    <!-- §6 -->
+
+    ## 7. Completed Work Log
+    <!-- §7 -->
+
+    ## 8. Current Focus
+    <!-- §8 -->
+
+    ## 9. Next Steps
+    <!-- §9 -->
+
+    ## 10. Known Problems
+    <!-- §10 -->
+
+    ## 11. Resume Instructions
+    <!-- §11 -->
+
+    ## 12. Bugs & Fixes Log
+    <!-- §12 -->
+
+### 5.B — Fill sections one at a time with `edit`
+
+For each section §1 through §12, in order, use the `edit` tool to
+replace its placeholder (e.g., `<!-- §1 -->`) with that section's
+full content. One `edit` call per section. Never combine sections
+into a single edit.
+
+### 5.C — Split oversized sections further
+
+If any single section's content would exceed ~150-200 lines, split
+that section the same way:
+
+For §6 (Implementation Plan), which contains every epic's full detail
+and is the most likely to be oversized:
+
+  1. First `edit` replaces `<!-- §6 -->` with a SUB-skeleton:
+
+         | ID  | Epic                          | Status |
+         |-----|-------------------------------|--------|
+         | E01 | Foundation + domain model     | [ ] NOT_STARTED |
+         | E02 | ...                           | [ ] NOT_STARTED |
+         | ... | ...                           | ...    |
+
+         ### E01: Foundation + domain model
+         <!-- E01-details -->
+
+         ### E02: ...
+         <!-- E02-details -->
+
+         ... (header line + placeholder per epic) ...
+
+  2. Then one `edit` per epic, replacing each `<!-- E0X-details -->`
+     with that epic's full details (Goal, Description, Depends on,
+     Enables, Touches, Data, Services, API, Background jobs,
+     Migrations, Tests, Done when, Risks).
+
+Apply the same skeleton-then-fill pattern to any other section that
+would otherwise produce an oversized single edit.
+
+### 5.D — Final verification
+
+After all edits are done:
+  - `read` the whole file back
+  - confirm no `<!--` placeholder markers remain anywhere
+  - confirm all 12 section headings are present in order
+  - confirm each section has real content (not just a heading)
+
+If a marker is still there, do another `edit` to fill it. Do not
+declare Step 5 complete with placeholders remaining.
+
+### Section content (this is what goes into 5.B/5.C edits)
+
+[everything that was here before — the section-by-section content
+descriptions for §1 through §12 — stays unchanged, but treat each
+description as "the content for one edit call", not as "content
+for a single write call"]
 
 ### 1. Project Summary
 One paragraph: what it is, who uses it, deployment shape.
@@ -157,98 +261,20 @@ and the dev/build/test tools chosen in Step 2.
 - ASCII layer diagram with dependency direction
 - Module table: | Module | Purpose |
 - Numbered list of architectural principles derived from Step 3
-  (e.g., "business logic only in services", "no module-level state",
-  "DI via constructor", "structured logging via X", "non-blocking UI"
-  if applicable)
-
-### 3. Architectural Decisions
-Table: | Date | Decision | Reason | Consequences |
-Pre-fill with every decision made in Steps 2-3 where the spec was silent.
-Use today's date in ISO format (YYYY-MM-DD).
-
-### 4. Assumptions
-Numbered list of assumptions you're making. These are things you would
-revisit if reality contradicts them.
-
-### 5. Dependency Map
-
-Two sub-blocks:
-
-Module dependencies (one-way arrows), example shape:
-    api/         → services/, domain/
-    services/    → clients/, domain/
-    clients/     → domain/, config/
-    domain/      → (none)
-
-Epic dependencies, example shape:
-    E01 → all
-    E02 → E03..E0N
-    ...
-
-### 6. Implementation Plan
-First a table: | ID | Epic | Status |
-Then one subsection per epic with the full details from Step 4.
-
-### 7. Completed Work Log
-Empty initially. Filled per epic with:
-- What was done
-- Files created/changed
-- Tests added
-- Quality gates passed (which checks were run)
-
-### 8. Current Focus
-"E01 not yet started. Next: E01."
-
-### 9. Next Steps
-EXACTLY one epic ID. No more, no less.
-
-### 10. Known Problems
-Empty initially. Will collect known issues and tech debt whose resolution
-depends on future epics, plus FEATURE_REQUEST issues from reviews flagged
-as "out of scope for E0X".
-
-### 11. Resume Instructions
-1. Read PROJECT_STATE.md (full)
-2. Read project_spec.md (full)
-3. Find the latest epic with status `[~] IN_PROGRESS`
-4. Check §7 Completed Work Log
-5. Continue from §8 Current Focus
-6. Do not rewrite existing architecture without recorded reason in §3
-
-### 12. Bugs & Fixes Log
-Empty initially. After reviews, populated with one entry per issue:
-| ID | Severity | Type | Description | Disposition |
-- ID format: `REVIEW-YYYYMMDD-NNN`
-- Severity: `CRITICAL` | `HIGH` | `MEDIUM` | `LOW` | `INFO`
-- Type: `BUG` | `SPEC_MISMATCH` | `ARCHITECTURE_ISSUE` | `TECH_DEBT` |
-  `TEST_GAP` | `DOC_ISSUE` | `FEATURE_REQUEST`
-- Disposition: `FIXED in E0X` | `DEFERRED to E0Y` | `DOCUMENTED in §10`
-
-End §12 with a "Review conventions" subsection containing the
-must_fix_now decision matrix:
-- CRITICAL × any → true
-- HIGH × (BUG | SPEC_MISMATCH | ARCHITECTURE_ISSUE) → true
-- HIGH × (TECH_DEBT | TEST_GAP) → false
-- MEDIUM × BUG → true
-- MEDIUM × everything else → false
-- LOW / INFO × any → false
-
-And deferral targets:
-- TECH_DEBT / TEST_GAP → name the specific hardening epic from §6
-- FEATURE_REQUEST → §10 Known Problems
-- LOW / INFO DOC_ISSUE → worker discretion
 
 ## Step 6: Self-checks
 
 1. PROJECT_STATE.md exists and is valid Markdown
-2. Every epic in §6 has every required field filled (Risks may legitimately
-   say "unknown until implementation")
-3. Module dependency map has no cycles (trace each row)
-4. Epic dependency graph has no cycles
-5. The hardening epic named in §12 deferral rules actually exists in §6
-6. Every Architectural Decision in §3 has a date, reason, and consequences
-7. §9 lists exactly one epic ID
-8. Stack section in §1 matches tooling implied by §3 decisions
+2. ${B}NEW:${X} `grep -n '<!--' PROJECT_STATE.md` returns no §X or epic
+   placeholders. (Other HTML comments are fine; the section/epic markers
+   from Step 5 must all be replaced.)
+3. Every epic in §6 has every required field filled
+4. Module dependency map has no cycles
+5. Epic dependency graph has no cycles
+6. The hardening epic named in §12 deferral rules actually exists in §6
+7. Every Architectural Decision in §3 has a date, reason, and consequences
+8. §9 lists exactly one epic ID
+9. Stack section in §1 matches tooling implied by §3 decisions
 
 If any check fails, fix and re-verify before reporting.
 

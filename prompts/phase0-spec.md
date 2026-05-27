@@ -128,12 +128,26 @@ for whatever's left and proceed.
 Maximum two clarification rounds. After round 2, any remaining unknowns
 become documented assumptions in spec §12.
 
-## Step 4: Write project_spec.md
+## Step 4: Write project_spec.md (chunked write)
 
-Create `project_spec.md` in the project root with these sections in
-order. Use Markdown. Skip sub-bullets that don't apply (write `N/A — see
-assumption #X` rather than leaving sections blank, so Phase 1 knows the
-spec considered the category).
+If the spec is short enough (< 300 lines), a single `write` call is fine.
+For richer specs, use the skeleton-then-fill pattern to avoid timeouts:
+
+### 4.A — Skeleton
+
+`write` once: file header + every section heading from §1 through §12 +
+the "Appendix: Original idea" heading, each with a `<!-- §N -->` marker.
+
+### 4.B — Fill sections via `edit`
+
+One `edit` call per section, in order. The Appendix gets the verbatim
+idea content via a final `edit`.
+
+### 4.C — Verify
+
+After all edits, `read` the file and confirm no `<!-- §` markers remain.
+
+### Section content
 
 ### 1. Overview
 - One-sentence elevator pitch
