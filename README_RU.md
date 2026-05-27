@@ -28,19 +28,19 @@ pi                              # при первом запуске предл�
 ## Установка pi-pipeline
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/master/install.sh | bash
 ```
 
 Установка и немедленный запуск нового проекта в текущей директории:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/main/install.sh | bash -s -- --start
+curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/master/install.sh | bash -s -- --start
 ```
 
 Проверка install.sh перед запуском (рекомендуется):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/mylittletraf/pi-pipeline/master/install.sh -o install.sh
 less install.sh
 bash install.sh
 ```
